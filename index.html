@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Денсаулық</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body { font-family: Arial, sans-serif; background: #f3f8f6; color: #1d2b27; }
+  header { background: #0f8a6a; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; }
+  header button { border: 1px solid #fff; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  button { cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: #0f8a6a; color: #fff; font-size: 14px; }
+  input, select { width: 100%; padding: 11px; border: 1px solid #c5d8d1; border-radius: 8px; font-size: 15px; background: #fff; }
+  #filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  #filters button { background: #dcefe8; color: #0f5c47; }
+  #filters button:disabled { background: #0f8a6a; color: #fff; }
+  #products { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  #products > div { background: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 2px 8px #0001; }
+  #products > div > div:first-child { height: 130px; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  #products img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #products > div > div:last-of-type { font-weight: bold; font-size: 18px; margin-top: auto; }
+  #cart { position: fixed; top: 0; right: 0; width: min(380px, 100%); height: 100%; background: #fff; box-shadow: -4px 0 20px #0003; padding: 16px; overflow-y: auto; z-index: 10; }
+  #items > * { padding: 10px 0; border-bottom: 1px solid #eee; }
+  #items button { padding: 4px 10px; }
+  #cart h3 { margin: 12px 0; }
+  form { display: flex; flex-direction: column; gap: 8px; }
+  main > p { font-size: 13px; color: #5c6f69; margin: 20px 0; }
+  .qty { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #dcefe8; border-radius: 8px; padding: 3px; }
+  .qty button { padding: 6px 13px; }
+  #shade { position: fixed; inset: 0; background: #0006; z-index: 9; }
+  .item { display: flex; align-items: center; gap: 10px; }
+  .item > span:first-child { flex: 1; }
+  .item .qty { min-width: 100px; }
+  #items .link { background: none; color: #b3261e; padding: 4px; }
+  .sum { display: flex; justify-content: space-between; margin: 8px 0; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1d2b27; color: #fff; padding: 12px 18px; border-radius: 10px; z-index: 20; width: max-content; max-width: 90%; }
+  .head { display: flex; justify-content: space-between; align-items: center; }
+  #modal { position: fixed; inset: 0; background: #0008; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #modal > div { background: #fff; border-radius: 14px; padding: 24px; width: min(340px, 100%); text-align: center; }
+  #modalText { white-space: pre-line; margin-bottom: 16px; font-size: 18px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo-darigo.jpg" width="120"> <font size="10"><b>DariGo</b></font>
+  <button id="openCart">🛒 Себет (<span id="count">0</span>) · <span id="headSum">0</span> ₸</button>
+</header>
+
+<main>
+  <input id="search" placeholder="Дәрі іздеу...">
+  <div id="filters"></div>
+  <div id="products"></div>
+  <p>Оқу сайты. Бағалар шамамен, Алматы дәріханаларының деректері бойынша. Дәріні қолданар алдында нұсқаулықты оқып, дәрігермен кеңесіңіз. Ацетилсалицил қышқылын (оның ішінде Цитрамонды) 16 жасқа дейінгі балаларға беруге болмайды.</p>
+</main>
+
+<div id="shade" hidden></div>
+<aside id="cart" hidden>
+  <div class="head"><h3>Себет</h3><button id="closeCart">✕</button></div>
+  <div id="items"></div>
+  <div class="sum"><span>Тауарлар</span><span id="goods"></span></div>
+  <div class="sum"><span>Жеткізу</span><span id="delivery"></span></div>
+  <h3 class="sum"><span>Барлығы</span><span id="total"></span></h3>
+  <form id="order">
+    <select id="way">
+      <option value="courier">Курьермен жеткізу</option>
+      <option value="pickup">Дәріханадан алып кету</option>
+    </select>
+    <input name="name" placeholder="Атыңыз" required>
+    <input name="phone" type="tel" placeholder="Телефон нөмірі" required>
+    <input id="address" placeholder="Жеткізу мекенжайы" required>
+    <select id="pay">
+      <option>Алған кезде қолма-қол төлеу</option>
+      <option>Алған кезде картамен төлеу</option>
+    </select>
+    <button type="button" id="send">Тапсырыс беру</button>
+  </form>
+</aside>
+<div id="toast" hidden></div>
+<div id="modal" hidden><div><p id="modalText"></p><button id="ok">Жарайды</button></div></div>
+<script src="ddd.js"></script>
+</body>
+</html>
